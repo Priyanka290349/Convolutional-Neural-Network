@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Convolutional Neural Network Explained</title>
+<meta name="description" content="Learn how a convolutional neural network works, from filters and pooling to a working Keras example. A clear CNN breakdown for beginners, with code you can run.">
+<link rel="canonical" href="https://www.example.com/convolutional-neural-network-explained">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Convolutional Neural Network Explained: How AI Sees">
+<meta property="og:description" content="How a convolutional neural network works, with a runnable Keras example.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"BlogPosting","headline":"Convolutional Neural Network Explained: How AI Sees","datePublished":"2026-12-03","author":{"@type":"Person","name":"Your Name"},"inLanguage":"en"},
+{"@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"What is a convolutional neural network used for?","acceptedAnswer":{"@type":"Answer","text":"CNNs are mainly used for image tasks such as classification, object detection and medical image analysis. They also work on audio spectrograms and some text tasks."}},
+{"@type":"Question","name":"What is the difference between CNN and ANN?","acceptedAnswer":{"@type":"Answer","text":"A standard ANN connects every neuron to every input. A CNN uses small shared filters that scan the input, so it needs far fewer parameters and respects spatial structure."}},
+{"@type":"Question","name":"How many layers does a CNN need?","acceptedAnswer":{"@type":"Answer","text":"There is no fixed number. Simple tasks like digit recognition work with two or three convolutional layers, while modern image models use dozens."}},
+{"@type":"Question","name":"Do I need a GPU to train a CNN?","acceptedAnswer":{"@type":"Answer","text":"Not for small datasets like MNIST. For larger images or deeper models, a GPU or a free cloud notebook speeds training a lot."}},
+{"@type":"Question","name":"Is a CNN better than a transformer?","acceptedAnswer":{"@type":"Answer","text":"It depends. CNNs are efficient with limited data and compute. Vision transformers often win on very large datasets."}}
+]}]}
+</script>
+<style>
+:root{--bg:#fff;--surface:#f6f6f4;--ink:#222629;--muted:#5f6368;--line:#dcdcd8;--head:#1f2933;--navy:#2b3440;--link:#7a1f2b;--gold:#7a1f2b;--gold-ink:#7a1f2b;--panel:#2b3440;--code-ink:#e8eaed}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.8 Georgia,"Times New Roman",serif}
+h1,h2,h3,.masthead,.eyebrow,.meta,.toc,table,summary,.btn,footer,.cta{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:0 24px}
+.masthead{background:var(--navy);border-bottom:3px solid var(--gold)}
+.masthead .wrap{max-width:1000px;display:flex;align-items:center;justify-content:space-between;padding-top:16px;padding-bottom:16px}
+.brand{font:700 1.35rem Georgia,serif;color:#fff;text-decoration:none;letter-spacing:.01em}
+.mainnav{display:flex;gap:26px;align-items:center;font-size:.9rem}
+.mainnav a{color:#d4d7dc;text-decoration:none}
+.mainnav a:hover{color:#fff}
+.mainnav .subscribe{border:1px solid var(--gold);color:#fff;padding:7px 16px;border-radius:3px}
+.mainnav .subscribe:hover{background:var(--gold);color:#fff}
+@media (max-width:620px){.mainnav a:not(.subscribe){display:none}}
+.hero .wrap{padding-top:56px;padding-bottom:12px}
+.eyebrow{margin:0 0 14px;font-size:.78rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-ink)}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(2.1rem,5.5vw,3.1rem);line-height:1.15;font-weight:700;color:var(--head);letter-spacing:-.01em;margin:0}
+.meta{margin:22px 0 0;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);color:var(--muted);font-size:.88rem}
+.kernel{display:block;width:100%;max-width:230px;margin:28px 0 0;padding:14px;background:var(--surface);border:1px solid var(--line);border-radius:4px}
+.kernel .cell{fill:var(--bg);stroke:var(--line)}
+.kernel .on{fill:var(--navy);opacity:1}
+.kernel .win{fill:none;stroke:var(--gold);stroke-width:4;animation:slide 6s steps(1) infinite alternate}
+@keyframes slide{0%{transform:translate(0,0)}25%{transform:translate(40px,0)}50%{transform:translate(40px,40px)}75%{transform:translate(0,40px)}100%{transform:translate(0,0)}}
+@media (prefers-reduced-motion:reduce){.kernel .win{animation:none}}
+main{padding:28px 0 72px}
+article>p:first-of-type{font-size:1.22rem;line-height:1.7;color:var(--head)}
+h2{font-size:1.75rem;line-height:1.25;font-weight:700;color:var(--head);margin:2.4em 0 .6em}
+h2::after{content:"";display:block;width:56px;height:3px;background:var(--gold);margin-top:12px}
+h3{font-size:1.2rem;font-weight:700;color:var(--head);margin:1.8em 0 .3em}
+p{margin:0 0 1.2em}
+a{color:var(--link);text-underline-offset:3px}
+a:focus-visible,summary:focus-visible,.btn:focus-visible,input:focus-visible,.brand:focus-visible,.mainnav a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.toc{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--navy);padding:18px 26px 20px;margin:32px 0;border-radius:3px}
+.toc strong{font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-ink)}
+.toc ol{margin:.6em 0 0;padding-left:1.3em;font-size:.97rem;line-height:1.6}
+.toc li{margin:.3em 0}
+pre{background:var(--panel);color:var(--code-ink);padding:20px;border-radius:4px;overflow-x:auto;font:.84rem/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border-left:4px solid var(--gold)}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em}
+:not(pre)>code{background:var(--surface);border:1px solid var(--line);padding:1px 6px;border-radius:3px}
+ul,ol{padding-left:1.3em;margin:0 0 1.3em}li{margin:.45em 0}
+li::marker{color:var(--gold-ink)}
+.table-wrap{overflow-x:auto;margin:0 0 1.5em}
+table{border-collapse:collapse;width:100%;font-size:.93rem;line-height:1.5}
+th{background:var(--navy);color:#fff;text-align:left;padding:11px 14px;font-weight:600}
+td{padding:11px 14px;border-bottom:1px solid var(--line)}
+.note{background:var(--surface);border-left:4px solid var(--gold);padding:14px 18px;font:.95rem/1.6 system-ui,sans-serif}
+details{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;font-weight:600;font-size:1rem;padding:16px 34px 16px 0;list-style:none;position:relative;color:var(--head)}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";position:absolute;right:6px;top:22px;width:9px;height:9px;border-right:2px solid var(--gold-ink);border-bottom:2px solid var(--gold-ink);transform:rotate(45deg);transition:transform .2s}
+details[open] summary::after{transform:rotate(225deg);top:26px}
+details p{margin:0 0 1.1em;color:var(--muted);font-size:1rem}
+.cta{background:var(--panel);color:#fff;border-radius:4px;padding:36px 32px;margin-top:3.2em;border-top:4px solid var(--gold)}
+.cta h2{margin:0 0 .5em;color:#fff;font-size:1.6rem}
+.cta h2::after{display:none}
+.cta p{margin:0 0 1.2em;color:#d4d7dc;font-size:1rem;line-height:1.7}
+.cta form{display:flex;gap:10px;flex-wrap:wrap}
+.cta input{flex:1 1 230px;padding:13px 14px;border:0;border-radius:3px;font:inherit;font-size:1rem;background:#fff;color:#1a2230}
+.btn{background:var(--gold);color:#fff;border:0;border-radius:3px;padding:13px 26px;font:700 1rem system-ui,sans-serif;cursor:pointer}
+.btn:hover{background:#8f2a38}
+footer{background:var(--navy);color:#b4b9c0;padding:28px 0;font-size:.85rem;text-align:center}
+</style>
+</head>
+<body>
+
+<header class="hero">
+<div class="wrap">
+
+<h1>Convolutional Neural Network Explained</h1>
+
+
+</div>
+</header>
+
+<main class="wrap">
+<article>
+<p>How does your phone unlock when it sees your face, or a hospital system spot a tumor on a scan? Behind many of these tasks sits one idea: the <strong>convolutional neural network</strong>, or CNN.</p>
+<p>Classic networks treat an image as a long list of numbers and lose its shape. CNNs keep that shape. In this article you will learn how a convolutional neural network works, what each layer does, and how to build one in Keras.</p>
+
+<nav class="toc" aria-label="Table of contents">
+<strong>In this article</strong>
+<ol>
+<li><a href="#what-is-a-cnn">What is a convolutional neural network?</a></li>
+<li><a href="#how-cnn-works">How a CNN works, layer by layer</a></li>
+<li><a href="#build-cnn">Build a CNN in Keras</a></li>
+<li><a href="#applications">Real-world applications</a></li>
+<li><a href="#tips">Practical tips for better results</a></li>
+<li><a href="#faq">FAQ</a></li>
+<li><a href="#conclusion">Conclusion</a></li>
+</ol>
+</nav>
+
+<h2 id="what-is-a-cnn">What Is a Convolutional Neural Network?</h2>
+<p>A convolutional neural network is a type of deep learning model built to process grid-like data, most often images. Instead of looking at every pixel at once, it slides small filters across the image to find patterns such as edges, corners and textures.</p>
+<p>Early layers find simple shapes. Deeper layers combine them into eyes, wheels or whole objects. This step-by-step build-up is what makes CNN architecture so effective for image classification.</p>
+
+<h3>An analogy: reading with a magnifying glass</h3>
+<p>I like to explain it this way. Imagine checking a large photo with a small magnifying glass. You move it across the picture and note what you see in each spot: a line here, a curve there. After you finish, you stack those notes and form a guess: "that looks like a bicycle." A filter in a CNN is that magnifying glass, and the same one is reused everywhere.</p>
+
+<!-- IMAGE 1: Diagram of a full CNN pipeline (input image → conv → pooling → conv → pooling → flatten → dense → output).
+     Alt: "Diagram of a convolutional neural network showing convolution, pooling and fully connected layers" -->
+
+<h2 id="how-cnn-works">How a CNN Works, Layer by Layer</h2>
+<h3>1. Convolutional layers</h3>
+<p>A convolutional layer applies a set of small filters (often 3×3) to the input. Each filter produces a feature map that highlights where its pattern appears. The filter weights are learned during training, not set by hand.</p>
+<h3>2. Activation function</h3>
+<p>After convolution, an activation such as ReLU sets negative values to zero. This adds non-linearity, which lets the network learn complex patterns instead of only straight-line relationships.</p>
+<h3>3. Pooling layers</h3>
+<p>Pooling shrinks each feature map. Max pooling keeps the strongest value in each small window. This cuts computation and makes the model less sensitive to small shifts in the image.</p>
+<h3>4. Fully connected layers</h3>
+<p>The final feature maps are flattened and passed to dense layers. These combine all detected features and output class probabilities, such as "cat: 92%".</p>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>Layer</th><th>Main job</th><th>Key setting</th></tr></thead>
+<tbody>
+<tr><td>Convolution</td><td>Detect patterns</td><td>Filter count and size</td></tr>
+<tr><td>ReLU</td><td>Add non-linearity</td><td>None</td></tr>
+<tr><td>Pooling</td><td>Reduce size</td><td>Window size, stride</td></tr>
+<tr><td>Dense</td><td>Make the prediction</td><td>Units, dropout</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2 id="build-cnn">Build a Convolutional Neural Network in Keras</h2>
+<p>This short example trains a CNN on MNIST, a dataset of handwritten digits. You need Python and TensorFlow (<code>pip install tensorflow</code>).</p>
+<pre><code>import tensorflow as tf
+from tensorflow.keras import layers, models
+
+(x_train, y_train), (x_test, y_test) = tf.keras.datasets.mnist.load_data()
+x_train = x_train[..., None] / 255.0
+x_test = x_test[..., None] / 255.0
+
+model = models.Sequential([
+    layers.Input(shape=(28, 28, 1)),
+    layers.Conv2D(32, 3, activation="relu"),
+    layers.MaxPooling2D(),
+    layers.Conv2D(64, 3, activation="relu"),
+    layers.MaxPooling2D(),
+    layers.Flatten(),
+    layers.Dropout(0.3),
+    layers.Dense(10, activation="softmax"),
+])
+
+model.compile(optimizer="adam",
+              loss="sparse_categorical_crossentropy",
+              metrics=["accuracy"])
+
+model.fit(x_train, y_train, epochs=5, validation_split=0.1)
+print(model.evaluate(x_test, y_test))</code></pre>
+<p>Run it and you should see accuracy well above 95% within a few epochs. Exact results vary by run and hardware.</p>
+
+<!-- IMAGE 2: Screenshot of the training output in a notebook showing accuracy rising per epoch.
+     Alt: "Keras training log showing accuracy of a convolutional neural network improving over five epochs" -->
+
+<h3>Steps to follow</h3>
+<ol>
+<li>Normalize pixel values to the 0–1 range.</li>
+<li>Stack convolution and pooling blocks.</li>
+<li>Flatten, add dropout, then a softmax output layer.</li>
+<li>Train, then check accuracy on data the model has not seen.</li>
+</ol>
+
+<h2 id="applications">Real-World Applications of CNNs</h2>
+<ul>
+<li><strong>Image classification:</strong> sorting photos, spotting product defects on factory lines.</li>
+<li><strong>Object detection:</strong> finding pedestrians and signs for driver-assist systems.</li>
+<li><strong>Medical imaging:</strong> flagging suspicious areas in X-rays and scans for doctors to review.</li>
+<li><strong>Face and document recognition:</strong> unlocking devices, reading text from scans.</li>
+</ul>
+<p>A famous turning point came in 2012, when the AlexNet CNN won the ImageNet challenge by a wide margin and pushed deep learning into the mainstream. <em>(Verify exact error rates against the original paper before publishing.)</em></p>
+
+<h2 id="tips">Practical Tips for Better Results</h2>
+<ul>
+<li><strong>Start small.</strong> Get a simple model working before adding depth.</li>
+<li><strong>Use data augmentation.</strong> Random flips, crops and rotations reduce overfitting.</li>
+<li><strong>Try transfer learning.</strong> Fine-tune a pretrained model such as ResNet or MobileNet when data is limited.</li>
+<li><strong>Watch validation loss.</strong> If training accuracy rises while validation falls, add dropout or more data.</li>
+<li><strong>Track experiments.</strong> Note learning rate, batch size and results for every run.</li>
+</ul>
+<p class="note">Facts and figures in this post, including benchmark results, should be verified against current sources before you rely on them.</p>
+
+<!-- IMAGE 3: Infographic comparing training vs validation accuracy curves for a healthy model and an overfitting model.
+     Alt: "Chart comparing healthy and overfitting convolutional neural network training curves" -->
+
+<h2 id="faq">Frequently Asked Questions</h2>
+<details><summary>What is a convolutional neural network used for?</summary><p>CNNs are mainly used for image tasks such as classification, object detection and medical image analysis. They also work on audio spectrograms and some text tasks.</p></details>
+<details><summary>What is the difference between CNN and ANN?</summary><p>A standard ANN connects every neuron to every input. A CNN uses small shared filters that scan the input, so it needs far fewer parameters and respects spatial structure.</p></details>
+<details><summary>How many layers does a CNN need?</summary><p>There is no fixed number. Simple tasks like digit recognition work with two or three convolutional layers, while modern image models use dozens.</p></details>
+<details><summary>Do I need a GPU to train a CNN?</summary><p>Not for small datasets like MNIST. For larger images or deeper models, a GPU or a free cloud notebook speeds training a lot.</p></details>
+<details><summary>Is a CNN better than a transformer?</summary><p>It depends. CNNs are efficient with limited data and compute. Vision transformers often win on very large datasets.</p></details>
+
+<h2 id="conclusion">Conclusion</h2>
+<p>A convolutional neural network learns image features through small, reusable filters. Convolution finds patterns, pooling simplifies them, and dense layers make the final call. Start with a small Keras model, add augmentation, and move to transfer learning as your projects grow.</p>
+
+</article>
+</main>
+
+</body>
+</html>
